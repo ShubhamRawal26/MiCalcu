@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura Wealth & Expense Calculator</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                        },
+                        safetynet: '#10b981',   /* Emerald green */
+                        futuregoals: '#6366f1', /* Indigo */
+                        liquidity: '#06b6d4',   /* Cyan */
+                        skilldev: '#f59e0b',    /* Amber */
+                        expenses: '#f43f5e'     /* Rose */
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 50%, #e2e8f0 100%);
+            min-height: 100vh;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.08);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #0284c7 0%, #0d9488 50%, #4f46e5 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        /* Custom smooth range slider styling */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: #e2e8f0;
+            height: 8px;
+            border-radius: 9999px;
+            outline: none;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #0f766e;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(15, 118, 110, 0.3);
+            transition: transform 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased pb-16">
+
+    <!-- Soft Decorative Glowing Background Orbs -->
+    <div class="fixed top-0 left-1/4 w-96 h-96 bg-teal-300/30 rounded-full blur-3xl pointer-events-none -z-10 animate-pulse"></div>
+    <div class="fixed bottom-10 right-10 w-96 h-96 bg-indigo-300/30 rounded-full blur-3xl pointer-events-none -z-10"></div>
+    <div class="fixed top-1/2 left-10 w-80 h-80 bg-amber-200/40 rounded-full blur-3xl pointer-events-none -z-10"></div>
+
+    <!-- Main Navigation Header -->
+    <header class="sticky top-0 z-40 glass-panel border-b border-slate-200/80 mb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-teal-500 to-emerald-400 flex items-center justify-center text-white shadow-lg shadow-teal-500/20">
+                    <i class="fa-solid fa-wallet text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight text-slate-900">Aura<span class="gradient-text font-extrabold">Flow</span></h1>
+                    <p class="text-xs text-slate-500 font-medium">Smart 5-Bucket Wealth Allocator</p>
+                </div>
+            </div>
+
+            <!-- Currency & Action Controls -->
+            <div class="flex items-center gap-3">
+                <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-semibold">
+                    <button onclick="setCurrency('₹')" id="btn-inr" class="px-3 py-1.5 rounded-lg transition-all bg-white text-slate-800 shadow-sm">₹ INR</button>
+                    <button onclick="setCurrency('$')" id="btn-usd" class="px-3 py-1.5 rounded-lg transition-all text-slate-500 hover:text-slate-800">$ USD</button>
+                    <button onclick="setCurrency('€')" id="btn-eur" class="px-3 py-1.5 rounded-lg transition-all text-slate-500 hover:text-slate-800">€ EUR</button>
+                    <button onclick="setCurrency('£')" id="btn-gbp" class="px-3 py-1.5 rounded-lg transition-all text-slate-500 hover:text-slate-800">£ GBP</button>
+                </div>
+
+                <button onclick="resetToDefaultRule()" title="Reset to 20/15/10/10/45 Rule" class="hidden sm:flex items-center gap-2 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold transition-all shadow-md">
+                    <i class="fa-solid fa-rotate-left"></i> Reset Rule
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+
+        <!-- Top Income Input Bar & Dynamic Quick Multipliers -->
+        <section class="glass-panel rounded-3xl p-6 sm:p-8 shadow-xl border border-white/80">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                
+                <!-- Income Input Field -->
+                <div class="lg:col-span-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <label for="income-input" class="text-xs uppercase tracking-wider font-bold text-slate-500">
+                            Total Income / Cash flow
+                        </label>
+                        <span class="text-xs bg-teal-100 text-teal-800 font-semibold px-2.5 py-1 rounded-full">
+                            Dynamic Calculation
+                        </span>
+                    </div>
+
+                    <div class="relative flex items-center">
+                        <span id="currency-symbol" class="absolute left-4 text-2xl font-bold text-slate-400">₹</span>
+                        <input type="number" id="income-input" value="100000" min="1" step="1"
+                            class="w-full pl-12 pr-4 py-4 text-2xl sm:text-3xl font-extrabold text-slate-900 bg-white border-2 border-slate-200 rounded-2xl focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 outline-none transition-all shadow-inner"
+                            oninput="updateAllCalculations()">
+                    </div>
+
+                    <!-- Preset Quick Amount Buttons -->
+                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                        <span class="text-xs text-slate-400 font-medium mr-1">Presets:</span>
+                        <button onclick="setIncome(100)" class="px-3 py-1 bg-slate-100 hover:bg-teal-50 text-slate-700 hover:text-teal-700 rounded-lg text-xs font-semibold transition-all border border-slate-200">
+                            <span class="curr-sym">₹</span>100
+                        </button>
+                        <button onclick="setIncome(10000)" class="px-3 py-1 bg-slate-100 hover:bg-teal-50 text-slate-700 hover:text-teal-700 rounded-lg text-xs font-semibold transition-all border border-slate-200">
+                            <span class="curr-sym">₹</span>10,000
+                        </button>
+                        <button onclick="setIncome(50000)" class="px-3 py-1 bg-slate-100 hover:bg-teal-50 text-slate-700 hover:text-teal-700 rounded-lg text-xs font-semibold transition-all border border-slate-200">
+                            <span class="curr-sym">₹</span>50,000
+                        </button>
+                        <button onclick="setIncome(100000)" class="px-3 py-1 bg-slate-100 hover:bg-teal-50 text-slate-700 hover:text-teal-700 rounded-lg text-xs font-semibold transition-all border border-slate-200">
+                            <span class="curr-sym">₹</span>1,00,000
+                        </button>
+                        <button onclick="setIncome(250000)" class="px-3 py-1 bg-slate-100 hover:bg-teal-50 text-slate-700 hover:text-teal-700 rounded-lg text-xs font-semibold transition-all border border-slate-200">
+                            <span class="curr-sym">₹</span>2,50,000
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Executive Summary Cards -->
+                <div class="lg:col-span-6 grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    <div class="bg-gradient-to-br from-emerald-50 to-teal-50 p-4 rounded-2xl border border-emerald-100 shadow-sm">
+                        <div class="flex items-center gap-2 text-emerald-700 text-xs font-bold mb-1">
+                            <i class="fa-solid fa-shield-halved"></i> Safety & Wealth
+                        </div>
+                        <div id="stat-savings-rate" class="text-xl font-extrabold text-slate-900">45%</div>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Safety + Goals + Skill</p>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-indigo-50 to-blue-50 p-4 rounded-2xl border border-indigo-100 shadow-sm">
+                        <div class="flex items-center gap-2 text-indigo-700 text-xs font-bold mb-1">
+                            <i class="fa-solid fa-droplet"></i> Liquidity Buffer
+                        </div>
+                        <div id="stat-liquidity-val" class="text-xl font-extrabold text-slate-900"><span class="curr-sym">₹</span>10,000</div>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Immediate cash accessibility</p>
+                    </div>
+
+                    <div class="col-span-2 sm:col-span-1 bg-gradient-to-br from-rose-50 to-pink-50 p-4 rounded-2xl border border-rose-100 shadow-sm">
+                        <div class="flex items-center gap-2 text-rose-700 text-xs font-bold mb-1">
+                            <i class="fa-solid fa-credit-card"></i> Expense Limit
+                        </div>
+                        <div id="stat-expense-val" class="text-xl font-extrabold text-slate-900"><span class="curr-sym">₹</span>45,000</div>
+                        <p class="text-[11px] text-slate-500 mt-0.5">45% Cap for Living Needs</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Main Allocation Split Controls & Visual Chart -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Left: Chart & Customization Sliders (7 Cols) -->
+            <div class="lg:col-span-7 space-y-6">
+                
+                <div class="glass-panel p-6 sm:p-8 rounded-3xl shadow-xl border border-white/80 space-y-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-sliders text-teal-600"></i> Allocation Strategy Engine
+                            </h2>
+                            <p class="text-xs text-slate-500">Adjust percentages or lock into your balanced 20/15/10/10/45 framework.</p>
+                        </div>
+                        <div id="rebalance-badge" class="px-3 py-1 bg-emerald-100 text-emerald-800 text-xs font-bold rounded-full flex items-center gap-1.5">
+                            <i class="fa-solid fa-check-circle"></i> Balanced (100%)
+                        </div>
+                    </div>
+
+                    <!-- Sliders List -->
+                    <div class="space-y-5">
+                        
+                        <!-- 1. Safety Net Slider (20%) -->
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-2">
+                            <div class="flex justify-between items-center text-sm">
+                                <span class="font-bold text-slate-800 flex items-center gap-2">
+                                    <span class="w-3 h-3 rounded-full bg-emerald-500"></span> Safety Net (Emergency Fund)
+                                </span>
+                                <div class="font-extrabold text-slate-900">
+                                    <span id="pct-safety">20</span>% <span class="text-xs font-normal text-slate-400">|</span> <span class="text-emerald-600 font-bold" id="val-safety"><span class="curr-sym">₹</span>20,000</span>
+                                </div>
+                            </div>
+                            <input type="range" id="slider-safety" min="0" max="100" value="20" oninput="onSliderChange('safety')">
+                            <p class="text-[11px] text-slate-400">For unexpected expenses, emergency liquid deposits, and insurance.</p>
+                        </div>
+
+                        <!-- 2. Future Goals Slider (15%) -->
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-2">
+                            <div class="flex justify-between items-center text-sm">
+                                <span class="font-bold text-slate-800 flex items-center gap-2">
+                                    <span class="w-3 h-3 rounded-full bg-indigo-500"></span> Future Goals (Investments)
+                                </span>
+                                <div class="font-extrabold text-slate-900">
+                                    <span id="pct-future">15</span>% <span class="text-xs font-normal text-slate-400">|</span> <span class="text-indigo-600 font-bold" id="val-future"><span class="curr-sym">₹</span>15,000</span>
+                                </div>
+                            </div>
+                            <input type="range" id="slider-future" min="0" max="100" value="15" oninput="onSliderChange('future')">
+                            <p class="text-[11px] text-slate-400">SIPs, Stock market investments, Gold, and Long-term wealth.</p>
+                        </div>
+
+                        <!-- 3. Liquidity Cash Slider (10%) -->
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-2">
+                            <div class="flex justify-between items-center text-sm">
+                                <span class="font-bold text-slate-800 flex items-center gap-2">
+                                    <span class="w-3 h-3 rounded-full bg-cyan-500"></span> Liquidity Cash (Buffer)
+                                </span>
+                                <div class="font-extrabold text-slate-900">
+                                    <span id="pct-liquidity">10</span>% <span class="text-xs font-normal text-slate-400">|</span> <span class="text-cyan-600 font-bold" id="val-liquidity"><span class="curr-sym">₹</span>10,000</span>
+                                </div>
+                            </div>
+                            <input type="range" id="slider-liquidity" min="0" max="100" value="10" oninput="onSliderChange('liquidity')">
+                            <p class="text-[11px] text-slate-400">Readily accessible checking account balance for immediate needs.</p>
+                        </div>
+
+                        <!-- 4. Skill Development Slider (10%) -->
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-2">
+                            <div class="flex justify-between items-center text-sm">
+                                <span class="font-bold text-slate-800 flex items-center gap-2">
+                                    <span class="w-3 h-3 rounded-full bg-amber-500"></span> Skill Development (Self Growth)
+                                </span>
+                                <div class="font-extrabold text-slate-900">
+                                    <span id="pct-skill">10</span>% <span class="text-xs font-normal text-slate-400">|</span> <span class="text-amber-600 font-bold" id="val-skill"><span class="curr-sym">₹</span>10,000</span>
+                                </div>
+                            </div>
+                            <input type="range" id="slider-skill" min="0" max="100" value="10" oninput="onSliderChange('skill')">
+                            <p class="text-[11px] text-slate-400">Courses, certifications, books, tools, and high-ROI personal learning.</p>
+                        </div>
+
+                        <!-- 5. Living Expenses Slider (45%) -->
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-2">
+                            <div class="flex justify-between items-center text-sm">
+                                <span class="font-bold text-slate-800 flex items-center gap-2">
+                                    <span class="w-3 h-3 rounded-full bg-rose-500"></span> Expenses (Living & Lifestyle)
+                                </span>
+                                <div class="font-extrabold text-slate-900">
+                                    <span id="pct-expenses">45</span>% <span class="text-xs font-normal text-slate-400">|</span> <span class="text-rose-600 font-bold" id="val-expenses"><span class="curr-sym">₹</span>45,000</span>
+                                </div>
+                            </div>
+                            <input type="range" id="slider-expenses" min="0" max="100" value="45" oninput="onSliderChange('expenses')">
+                            <p class="text-[11px] text-slate-400">Rent, groceries, utilities, subscriptions, and daily life management.</p>
+                        </div>
+
+                    </div>
+
+                    <!-- Auto Rebalance Button (if sum != 100) -->
+                    <div id="rebalance-warning" class="hidden p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <div class="text-xs font-medium">
+                            <strong class="font-bold">Total is <span id="current-total-pct">100</span>%:</strong> Allocation must equal 100% for accurate calculations.
+                        </div>
+                        <button onclick="resetToDefaultRule()" class="whitespace-nowrap px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm">
+                            Auto-Balance (100%)
+                        </button>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Right: Interactive Donut Visualizer & Distribution Cards (5 Cols) -->
+            <div class="lg:col-span-5 space-y-6">
+                
+                <!-- Chart Panel -->
+                <div class="glass-panel p-6 rounded-3xl shadow-xl border border-white/80 flex flex-col items-center justify-center text-center relative">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-4 w-full text-left flex items-center justify-between">
+                        <span>Visual Breakdown</span>
+                        <i class="fa-solid fa-pie-chart text-teal-600"></i>
+                    </h3>
+                    
+                    <div class="relative w-64 h-64 mx-auto my-2">
+                        <canvas id="allocationChart"></canvas>
+                        <!-- Center Dynamic Total Overlay -->
+                        <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                            <span class="text-xs text-slate-400 font-semibold uppercase">Total Pool</span>
+                            <span id="chart-center-total" class="text-lg font-black text-slate-900"><span class="curr-sym">₹</span>1,00,000</span>
+                        </div>
+                    </div>
+
+                    <div class="w-full grid grid-cols-2 gap-2 text-left mt-4 pt-4 border-t border-slate-100 text-xs font-semibold">
+                        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Safety: <span id="legend-safety">20%</span></div>
+                        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> Goals: <span id="legend-future">15%</span></div>
+                        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-cyan-500"></span> Liquidity: <span id="legend-liquidity">10%</span></div>
+                        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Skill Dev: <span id="legend-skill">10%</span></div>
+                        <div class="col-span-2 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Living Expenses: <span id="legend-expenses">45%</span></div>
+                    </div>
+                </div>
+
+                <!-- Strategic Advice Card -->
+                <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white p-6 rounded-3xl shadow-xl space-y-3 relative overflow-hidden">
+                    <div class="absolute -right-6 -bottom-6 w-32 h-32 bg-teal-500/10 rounded-full blur-xl pointer-events-none"></div>
+                    <div class="flex items-center gap-2 text-teal-400 text-xs font-bold uppercase tracking-wider">
+                        <i class="fa-solid fa-lightbulb"></i> Financial Wisdom
+                    </div>
+                    <h4 class="font-bold text-base">Why this 5-Bucket Model Works</h4>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        By spending <strong class="text-rose-300">no more than 45%</strong> on living expenses, you ensure <strong class="text-emerald-300">55%</strong> works directly for your protection, wealth growth, mental flexibility, and career acceleration.
+                    </p>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Bucket Detailed Deep-Dive Section -->
+        <section class="space-y-4 pt-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-extrabold text-slate-900">5-Tier Allocated Buckets</h2>
+                    <p class="text-xs text-slate-500">Exact monetary distribution based on your current input cash flow.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                
+                <!-- Bucket 1: Safety Net (20%) -->
+                <div class="glass-card rounded-3xl p-6 border-t-4 border-t-emerald-500 space-y-4">
+                    <div class="flex items-start justify-between">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
+                            <i class="fa-solid fa-shield-heart text-lg"></i>
+                        </div>
+                        <span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 font-extrabold text-xs rounded-lg border border-emerald-200">
+                            20%
+                        </span>
+                    </div>
+
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Safety Net / Emergency</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Protection & Financial Peace</p>
+                    </div>
+
+                    <div class="text-2xl font-black text-slate-900" id="card-val-safety">
+                        <span class="curr-sym">₹</span>20,000
+                    </div>
+
+                    <div class="space-y-2 pt-2 border-t border-slate-100 text-xs text-slate-600">
+                        <div class="flex items-center justify-between">
+                            <span>Target Emergency Fund:</span>
+                            <span class="font-bold text-slate-800" id="target-emergency-val"><span class="curr-sym">₹</span>1,20,000</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 leading-normal">
+                            Keep in high-yield savings or fixed deposit. Aim to build 6 months of living expenses.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Bucket 2: Future Goals (15%) -->
+                <div class="glass-card rounded-3xl p-6 border-t-4 border-t-indigo-500 space-y-4">
+                    <div class="flex items-start justify-between">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold">
+                            <i class="fa-solid fa-chart-line text-lg"></i>
+                        </div>
+                        <span class="px-2.5 py-1 bg-indigo-50 text-indigo-700 font-extrabold text-xs rounded-lg border border-indigo-200">
+                            15%
+                        </span>
+                    </div>
+
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Future Goals</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Long-Term Wealth & Compound Growth</p>
+                    </div>
+
+                    <div class="text-2xl font-black text-slate-900" id="card-val-future">
+                        <span class="curr-sym">₹</span>15,000
+                    </div>
+
+                    <div class="space-y-2 pt-2 border-t border-slate-100 text-xs text-slate-600">
+                        <div class="flex items-center justify-between">
+                            <span>Projected 3-Yr Growth:</span>
+                            <span class="font-bold text-indigo-600" id="target-wealth-val"><span class="curr-sym">₹</span>6,25,000</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 leading-normal">
+                            Direct towards Mutual Funds, Index Funds, ETFs, and long-term equities.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Bucket 3: Liquidity Cash (10%) -->
+                <div class="glass-card rounded-3xl p-6 border-t-4 border-t-cyan-500 space-y-4">
+                    <div class="flex items-start justify-between">
+                        <div class="w-10 h-10 rounded-xl bg-cyan-100 text-cyan-700 flex items-center justify-center font-bold">
+                            <i class="fa-solid fa-coins text-lg"></i>
+                        </div>
+                        <span class="px-2.5 py-1 bg-cyan-50 text-cyan-700 font-extrabold text-xs rounded-lg border border-cyan-200">
+                            10%
+                        </span>
+                    </div>
+
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Liquidity Cash</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Accessible Checking Buffer</p>
+                    </div>
+
+                    <div class="text-2xl font-black text-slate-900" id="card-val-liquidity">
+                        <span class="curr-sym">₹</span>10,000
+                    </div>
+
+                    <div class="space-y-2 pt-2 border-t border-slate-100 text-xs text-slate-600">
+                        <div class="flex items-center justify-between">
+                            <span>Flexibility Rating:</span>
+                            <span class="font-bold text-cyan-600">High Liquid</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 leading-normal">
+                            Prevents overdrafts and avoids pulling money from investments for short-term needs.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Bucket 4: Skill Development (10%) -->
+                <div class="glass-card rounded-3xl p-6 border-t-4 border-t-amber-500 space-y-4">
+                    <div class="flex items-start justify-between">
+                        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold">
+                            <i class="fa-solid fa-graduation-cap text-lg"></i>
+                        </div>
+                        <span class="px-2.5 py-1 bg-amber-50 text-amber-700 font-extrabold text-xs rounded-lg border border-amber-200">
+                            10%
+                        </span>
+                    </div>
+
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Skill Development</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">High Return Personal Upskilling</p>
+                    </div>
+
+                    <div class="text-2xl font-black text-slate-900" id="card-val-skill">
+                        <span class="curr-sym">₹</span>10,000
+                    </div>
+
+                    <div class="space-y-2 pt-2 border-t border-slate-100 text-xs text-slate-600">
+                        <div class="flex items-center justify-between">
+                            <span>Recommended Usage:</span>
+                            <span class="font-bold text-amber-600">Courses / Books / Tools</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 leading-normal">
+                            Investing in your income potential yields the single highest interest rate available.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Bucket 5: Expenses (45%) -->
+                <div class="glass-card md:col-span-2 lg:col-span-2 rounded-3xl p-6 border-t-4 border-t-rose-500 space-y-4">
+                    <div class="flex items-start justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center font-bold">
+                                <i class="fa-solid fa-house text-lg"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-base font-bold text-slate-900">Living Expenses Cap</h3>
+                                <p class="text-xs text-slate-500">Rent, Bills, Food, Lifestyle Maximum Limit</p>
+                            </div>
+                        </div>
+                        <span class="px-2.5 py-1 bg-rose-50 text-rose-700 font-extrabold text-xs rounded-lg border border-rose-200">
+                            45%
+                        </span>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200/60">
+                        <div>
+                            <p class="text-xs text-slate-500 font-medium">Maximum Allowed Expenditure</p>
+                            <div class="text-3xl font-black text-slate-900" id="card-val-expenses">
+                                <span class="curr-sym">₹</span>45,000
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xs text-slate-500">Daily Average Spending Limit:</span>
+                            <div class="text-lg font-bold text-rose-600" id="daily-spend-limit">
+                                <span class="curr-sym">₹</span>1,500 / day
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Itemized Sub-Expense Tracker to Fit in 45% Limit -->
+        <section class="glass-panel rounded-3xl p-6 sm:p-8 shadow-xl border border-white/80 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-list-check text-rose-500"></i> Expenses Reality Checker (45% Bucket)
+                    </h2>
+                    <p class="text-xs text-slate-500">Add your actual recurring bills to see if they fit within your allocated <span id="reality-cap-display" class="font-bold text-slate-800"><span class="curr-sym">₹</span>45,000</span> budget.</p>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-semibold text-slate-500">Cap Usage:</span>
+                    <div class="w-32 bg-slate-200 h-3 rounded-full overflow-hidden">
+                        <div id="expense-usage-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <span id="expense-usage-pct" class="text-xs font-bold text-slate-800">0%</span>
+                </div>
+            </div>
+
+            <!-- Expense Form Input -->
+            <form onsubmit="addExpenseItem(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                <div class="sm:col-span-5">
+                    <input type="text" id="expense-name" placeholder="Item Name (e.g., Rent, Groceries)" required
+                        class="w-full px-4 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:border-teal-500 focus:ring-2 focus:ring-teal-500/10 outline-none">
+                </div>
+                <div class="sm:col-span-4 relative flex items-center">
+                    <span class="curr-sym absolute left-3.5 text-xs text-slate-400 font-bold">₹</span>
+                    <input type="number" id="expense-cost" placeholder="Amount" min="1" step="any" required
+                        class="w-full pl-8 pr-4 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:border-teal-500 focus:ring-2 focus:ring-teal-500/10 outline-none">
+                </div>
+                <div class="sm:col-span-3">
+                    <button type="submit" class="w-full py-2.5 bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-plus"></i> Add Item
+                    </button>
+                </div>
+            </form>
+
+            <!-- Table of Logged Expenses -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs text-slate-600">
+                    <thead class="bg-slate-50 text-slate-400 uppercase font-semibold text-[10px]">
+                        <tr>
+                            <th class="px-4 py-3 rounded-l-xl">Expense Name</th>
+                            <th class="px-4 py-3">Cost</th>
+                            <th class="px-4 py-3">% of Living Cap</th>
+                            <th class="px-4 py-3 text-right rounded-r-xl">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="expense-items-body" class="divide-y divide-slate-100">
+                        <!-- Populated via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Summary Total Bar -->
+            <div class="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-200/80">
+                <div class="text-xs">
+                    <span class="text-slate-500">Total Logged Expenses:</span>
+                    <span id="logged-expense-total" class="font-extrabold text-slate-900 ml-1"><span class="curr-sym">₹</span>0</span>
+                </div>
+                <div id="expense-status-msg" class="text-xs font-bold text-emerald-600 flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-check"></i> Within safe budget limits
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Future Projection Simulator (1 to 5 Years Growth) -->
+        <section class="glass-panel rounded-3xl p-6 sm:p-8 shadow-xl border border-white/80 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-seedling text-emerald-600"></i> 5-Year Wealth & Skill Accumulation Projection
+                    </h2>
+                    <p class="text-xs text-slate-500">Projected value of compounding your 15% Future Goals (assumed 12% annual return) + 20% Emergency Fund.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs text-slate-500 font-medium">Assumed Return:</span>
+                    <span class="px-2.5 py-1 bg-emerald-100 text-emerald-800 text-xs font-extrabold rounded-lg">12% CAGR</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
+                <div class="p-4 bg-white rounded-2xl border border-slate-200/80 shadow-sm space-y-1">
+                    <span class="text-[11px] uppercase tracking-wider font-bold text-slate-400">1 Year Wealth</span>
+                    <div id="proj-1yr" class="text-xl font-extrabold text-slate-900"><span class="curr-sym">₹</span>1,92,000</div>
+                    <span class="text-[10px] text-emerald-600 font-semibold">+Accumulating</span>
+                </div>
+
+                <div class="p-4 bg-white rounded-2xl border border-slate-200/80 shadow-sm space-y-1">
+                    <span class="text-[11px] uppercase tracking-wider font-bold text-slate-400">2 Years Wealth</span>
+                    <div id="proj-2yr" class="text-xl font-extrabold text-slate-900"><span class="curr-sym">₹</span>4,07,000</div>
+                    <span class="text-[10px] text-emerald-600 font-semibold">Compounding</span>
+                </div>
+
+                <div class="p-4 bg-white rounded-2xl border border-slate-200/80 shadow-sm space-y-1">
+                    <span class="text-[11px] uppercase tracking-wider font-bold text-slate-400">3 Years Wealth</span>
+                    <div id="proj-3yr" class="text-xl font-extrabold text-slate-900"><span class="curr-sym">₹</span>6,48,000</div>
+                    <span class="text-[10px] text-emerald-600 font-semibold">Accelerating</span>
+                </div>
+
+                <div class="p-4 bg-gradient-to-br from-teal-500 to-emerald-600 text-white rounded-2xl shadow-md space-y-1">
+                    <span class="text-[11px] uppercase tracking-wider font-bold text-teal-100">5 Years Wealth</span>
+                    <div id="proj-5yr" class="text-xl font-extrabold text-white"><span class="curr-sym">₹</span>12,50,000</div>
+                    <span class="text-[10px] text-teal-200 font-semibold">Wealth Milestone</span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Global State Variables
+        let currentCurrency = '₹';
+        let income = 100000;
+
+        // Custom Allocations (Default Rule: 20, 15, 10, 10, 45)
+        let percentages = {
+            safety: 20,
+            future: 15,
+            liquidity: 10,
+            skill: 10,
+            expenses: 45
+        };
+
+        // Itemized expense logs array
+        let loggedExpenses = [
+            { id: 1, name: 'House Rent / Maintenance', cost: 18000 },
+            { id: 2, name: 'Groceries & Provisions', cost: 10000 },
+            { id: 3, name: 'Utilities & Subscriptions', cost: 4000 }
+        ];
+
+        let chartInstance = null;
+
+        // Initialize on Window Load
+        window.onload = function () {
+            initChart();
+            updateAllCalculations();
+            renderExpenseTable();
+        };
+
+        // Currency Switcher Logic
+        function setCurrency(symbol) {
+            currentCurrency = symbol;
+            
+            // Highlight button UI
+            document.querySelectorAll('#btn-inr, #btn-usd, #btn-eur, #btn-gbp').forEach(btn => {
+                btn.classList.remove('bg-white', 'text-slate-800', 'shadow-sm');
+                btn.classList.add('text-slate-500');
+            });
+
+            if (symbol === '₹') document.getElementById('btn-inr').classList.add('bg-white', 'text-slate-800', 'shadow-sm');
+            if (symbol === '$') document.getElementById('btn-usd').classList.add('bg-white', 'text-slate-800', 'shadow-sm');
+            if (symbol === '€') document.getElementById('btn-eur').classList.add('bg-white', 'text-slate-800', 'shadow-sm');
+            if (symbol === '£') document.getElementById('btn-gbp').classList.add('bg-white', 'text-slate-800', 'shadow-sm');
+
+            document.getElementById('currency-symbol').innerText = symbol;
+            document.querySelectorAll('.curr-sym').forEach(el => el.innerText = symbol);
+
+            updateAllCalculations();
+            renderExpenseTable();
+        }
+
+        // Set Income Preset
+        function setIncome(val) {
+            document.getElementById('income-input').value = val;
+            updateAllCalculations();
+        }
+
+        // Format Numbers nicely (with locale awareness)
+        function formatMoney(amount) {
+            const num = Math.round(amount);
+            if (currentCurrency === '₹') {
+                return currentCurrency + ' ' + num.toLocaleString('en-IN');
+            }
+            return currentCurrency + ' ' + num.toLocaleString('en-US');
+        }
+
+        // Reset to exact User-Requested Rule (20 / 15 / 10 / 10 / 45)
+        function resetToDefaultRule() {
+            percentages = {
+                safety: 20,
+                future: 15,
+                liquidity: 10,
+                skill: 10,
+                expenses: 45
+            };
+
+            document.getElementById('slider-safety').value = 20;
+            document.getElementById('slider-future').value = 15;
+            document.getElementById('slider-liquidity').value = 10;
+            document.getElementById('slider-skill').value = 10;
+            document.getElementById('slider-expenses').value = 45;
+
+            updateAllCalculations();
+        }
+
+        // Slider Change Listener
+        function onSliderChange(category) {
+            percentages[category] = parseFloat(document.getElementById(`slider-${category}`).value) || 0;
+            updateAllCalculations();
+        }
+
+        // Main Reactive Calculation Loop
+        function updateAllCalculations() {
+            income = parseFloat(document.getElementById('income-input').value) || 0;
+
+            // Compute Amounts
+            const valSafety = (income * percentages.safety) / 100;
+            const valFuture = (income * percentages.future) / 100;
+            const valLiquidity = (income * percentages.liquidity) / 100;
+            const valSkill = (income * percentages.skill) / 100;
+            const valExpenses = (income * percentages.expenses) / 100;
+
+            // Update Percentage Labels
+            document.getElementById('pct-safety').innerText = percentages.safety;
+            document.getElementById('pct-future').innerText = percentages.future;
+            document.getElementById('pct-liquidity').innerText = percentages.liquidity;
+            document.getElementById('pct-skill').innerText = percentages.skill;
+            document.getElementById('pct-expenses').innerText = percentages.expenses;
+
+            // Update Value Displays
+            document.getElementById('val-safety').innerText = formatMoney(valSafety);
+            document.getElementById('val-future').innerText = formatMoney(valFuture);
+            document.getElementById('val-liquidity').innerText = formatMoney(valLiquidity);
+            document.getElementById('val-skill').innerText = formatMoney(valSkill);
+            document.getElementById('val-expenses').innerText = formatMoney(valExpenses);
+
+            // Update Executive Top Summary
+            const totalSavingsRate = percentages.safety + percentages.future + percentages.skill;
+            document.getElementById('stat-savings-rate').innerText = totalSavingsRate + '%';
+            document.getElementById('stat-liquidity-val').innerText = formatMoney(valLiquidity);
+            document.getElementById('stat-expense-val').innerText = formatMoney(valExpenses);
+
+            // Update Bucket Deep-Dive Cards
+            document.getElementById('card-val-safety').innerText = formatMoney(valSafety);
+            document.getElementById('card-val-future').innerText = formatMoney(valFuture);
+            document.getElementById('card-val-liquidity').innerText = formatMoney(valLiquidity);
+            document.getElementById('card-val-skill').innerText = formatMoney(valSkill);
+            document.getElementById('card-val-expenses').innerText = formatMoney(valExpenses);
+
+            // Update Emergency target & daily spend
+            document.getElementById('target-emergency-val').innerText = formatMoney(valExpenses * 6);
+            document.getElementById('daily-spend-limit').innerText = formatMoney(valExpenses / 30) + ' / day';
+            document.getElementById('reality-cap-display').innerText = formatMoney(valExpenses);
+
+            // Legend values
+            document.getElementById('legend-safety').innerText = percentages.safety + '%';
+            document.getElementById('legend-future').innerText = percentages.future + '%';
+            document.getElementById('legend-liquidity').innerText = percentages.liquidity + '%';
+            document.getElementById('legend-skill').innerText = percentages.skill + '%';
+            document.getElementById('legend-expenses').innerText = percentages.expenses + '%';
+
+            // Center Chart Label
+            document.getElementById('chart-center-total').innerText = formatMoney(income);
+
+            // Check if total = 100%
+            const totalPct = percentages.safety + percentages.future + percentages.liquidity + percentages.skill + percentages.expenses;
+            const rebalanceBadge = document.getElementById('rebalance-badge');
+            const rebalanceWarning = document.getElementById('rebalance-warning');
+
+            if (Math.abs(totalPct - 100) < 0.1) {
+                rebalanceBadge.className = "px-3 py-1 bg-emerald-100 text-emerald-800 text-xs font-bold rounded-full flex items-center gap-1.5";
+                rebalanceBadge.innerHTML = `<i class="fa-solid fa-check-circle"></i> Balanced (100%)`;
+                rebalanceWarning.classList.add('hidden');
+            } else {
+                rebalanceBadge.className = "px-3 py-1 bg-amber-100 text-amber-800 text-xs font-bold rounded-full flex items-center gap-1.5";
+                rebalanceBadge.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> ${totalPct}% Unbalanced`;
+                rebalanceWarning.classList.remove('hidden');
+                document.getElementById('current-total-pct').innerText = totalPct;
+            }
+
+            // Update Chart
+            updateChart();
+
+            // Update projections
+            calculateProjections(valFuture, valSafety);
+
+            // Re-check expense usage against new expense cap
+            updateExpenseUsage();
+        }
+
+        // Initialize Chart.js Donut Chart
+        function initChart() {
+            const ctx = document.getElementById('allocationChart').getContext('2d');
+            chartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Safety Net', 'Future Goals', 'Liquidity Cash', 'Skill Dev', 'Expenses'],
+                    datasets: [{
+                        data: [
+                            percentages.safety,
+                            percentages.future,
+                            percentages.liquidity,
+                            percentages.skill,
+                            percentages.expenses
+                        ],
+                        backgroundColor: [
+                            '#10b981', // Emerald
+                            '#6366f1', // Indigo
+                            '#06b6d4', // Cyan
+                            '#f59e0b', // Amber
+                            '#f43f5e'  // Rose
+                        ],
+                        borderWidth: 4,
+                        borderColor: '#ffffff',
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '72%',
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const pct = context.raw || 0;
+                                    const val = (income * pct) / 100;
+                                    return ` ${context.label}: ${pct}% (${formatMoney(val)})`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Update Chart Values Smoothly
+        function updateChart() {
+            if (!chartInstance) return;
+            chartInstance.data.datasets[0].data = [
+                percentages.safety,
+                percentages.future,
+                percentages.liquidity,
+                percentages.skill,
+                percentages.expenses
+            ];
+            chartInstance.update();
+        }
+
+        // Render Expense Table Items
+        function renderExpenseTable() {
+            const tbody = document.getElementById('expense-items-body');
+            tbody.innerHTML = '';
+
+            let totalSpent = 0;
+            const expenseCap = (income * percentages.expenses) / 100;
+
+            loggedExpenses.forEach(item => {
+                totalSpent += item.cost;
+                const pctOfCap = expenseCap > 0 ? ((item.cost / expenseCap) * 100).toFixed(1) : 0;
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50/80 transition-colors';
+                tr.innerHTML = `
+                    <td class="px-4 py-3 font-semibold text-slate-800">${escapeHtml(item.name)}</td>
+                    <td class="px-4 py-3 font-bold text-slate-900">${formatMoney(item.cost)}</td>
+                    <td class="px-4 py-3"><span class="px-2 py-0.5 bg-slate-100 text-slate-700 font-semibold rounded-md text-[11px]">${pctOfCap}%</span></td>
+                    <td class="px-4 py-3 text-right">
+                        <button onclick="removeExpenseItem(${item.id})" class="text-rose-500 hover:text-rose-700 p-1.5 rounded-lg hover:bg-rose-50 transition-all">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('logged-expense-total').innerText = formatMoney(totalSpent);
+            updateExpenseUsage();
+        }
+
+        // Add Expense Item
+        function addExpenseItem(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('expense-name');
+            const costInput = document.getElementById('expense-cost');
+
+            const name = nameInput.value.trim();
+            const cost = parseFloat(costInput.value) || 0;
+
+            if (name && cost > 0) {
+                loggedExpenses.push({
+                    id: Date.now(),
+                    name: name,
+                    cost: cost
+                });
+
+                nameInput.value = '';
+                costInput.value = '';
+                renderExpenseTable();
+            }
+        }
+
+        // Remove Expense Item
+        function removeExpenseItem(id) {
+            loggedExpenses = loggedExpenses.filter(item => item.id !== id);
+            renderExpenseTable();
+        }
+
+        // Update Usage Progress Bar and Warnings
+        function updateExpenseUsage() {
+            const totalSpent = loggedExpenses.reduce((sum, item) => sum + item.cost, 0);
+            const expenseCap = (income * percentages.expenses) / 100;
+
+            const usagePct = expenseCap > 0 ? Math.min(100, Math.round((totalSpent / expenseCap) * 100)) : 0;
+            const usageBar = document.getElementById('expense-usage-bar');
+            const usagePctText = document.getElementById('expense-usage-pct');
+            const statusMsg = document.getElementById('expense-status-msg');
+
+            usageBar.style.width = usagePct + '%';
+            usagePctText.innerText = usagePct + '%';
+
+            if (totalSpent > expenseCap) {
+                usageBar.className = "h-full bg-rose-500 transition-all duration-300";
+                statusMsg.className = "text-xs font-bold text-rose-600 flex items-center gap-1.5";
+                statusMsg.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> Over Budget Cap by ${formatMoney(totalSpent - expenseCap)}`;
+            } else {
+                usageBar.className = "h-full bg-emerald-500 transition-all duration-300";
+                statusMsg.className = "text-xs font-bold text-emerald-600 flex items-center gap-1.5";
+                statusMsg.innerHTML = `<i class="fa-solid fa-circle-check"></i> Safe! Remaining Buffer: ${formatMoney(expenseCap - totalSpent)}`;
+            }
+        }
+
+        // Calculate 5-Year Compound Growth
+        function calculateProjections(monthlyInvest, monthlySafety) {
+            // Assume 12% annual rate = 1% monthly return
+            const monthlyRate = 0.12 / 12;
+            
+            function futureValue(monthlyDeposit, months) {
+                if (monthlyDeposit <= 0) return 0;
+                let total = 0;
+                for (let i = 0; i < months; i++) {
+                    total = (total + monthlyDeposit) * (1 + monthlyRate);
+                }
+                return total;
+            }
+
+            const yr1 = futureValue(monthlyInvest, 12) + (monthlySafety * 12);
+            const yr2 = futureValue(monthlyInvest, 24) + (monthlySafety * 24);
+            const yr3 = futureValue(monthlyInvest, 36) + (monthlySafety * 36);
+            const yr5 = futureValue(monthlyInvest, 60) + (monthlySafety * 60);
+
+            document.getElementById('proj-1yr').innerText = formatMoney(yr1);
+            document.getElementById('proj-2yr').innerText = formatMoney(yr2);
+            document.getElementById('proj-3yr').innerText = formatMoney(yr3);
+            document.getElementById('proj-5yr').innerText = formatMoney(yr5);
+        }
+
+        // Helper function for HTML safety
+        function escapeHtml(str) {
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
